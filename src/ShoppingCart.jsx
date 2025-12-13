@@ -30,7 +30,7 @@ export const ShoppingCart = () => {
           ]
         }
         return {
-          ...state.items,
+          ...state,
           items: updatedItems,
           totalAmount: updatedItems.reduce((total, item) => total + item.price * item.quantity, 0),
           totalItems: updatedItems.reduce((total, item) => total + item.quantity, 0)
@@ -43,7 +43,7 @@ export const ShoppingCart = () => {
     { id: 2, name: "iPhone", price: 39.99 },
     { id: 3, name: "Macbook", price: 29.99 },
   ]
-  console.log(state.items.length)
+  console.log(state)
   return (
     <div>
       <h2>Products</h2>
