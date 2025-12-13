@@ -1,6 +1,7 @@
 import { useReducer } from "react"
 
 export const ShoppingCart = () => {
+  const ADD_ITEM = "ADD_ITEM";
   const initialState = {
     items: [
       //{id, name, price, quantity}
@@ -8,12 +9,41 @@ export const ShoppingCart = () => {
     totalAmount: 0,
     totalItems: 0
   }
+  const reducer = (state, action) => {
+    switch(action.type) {
+      case ADD_ITEM:
+        const existingItemIndex = state.items.findIndex(item => item.id === action.payload.id)
+        let updatedItems;
+        if(existingItemIndex >= 0) {
+          updatedItems = [...state.items];
+          updatedItems[existingItemIndex]= {
+            ...updatedItems[existingItemIndex],
+            quantity: updatedItems[existingItemIndex].quantity + 1
+          }
+        } else {
+          updatedItems = [
+            ...state.items,
+            {
+              quantity: 1,
+              ...action.payload
+            }
+          ]
+        }
+        return {
+          ...state.items,
+          items: updatedItems,
+          totalAmount: updatedItems.reduce((total, item) => total + item.price * item.quantity, 0),
+          totalItems: updatedItems.reduce((total, item) => total + item.quantity, 0)
+        }
+    }
+  }
   const [state, dispatch] = useReducer(reducer, initialState)
   const products = [
     { id: 1, name: "Laptop", price: 49.99 },
     { id: 2, name: "iPhone", price: 39.99 },
     { id: 3, name: "Macbook", price: 29.99 },
   ]
+  console.log(state.items.length)
   return (
     <div>
       <h2>Products</h2>
@@ -24,7 +54,7 @@ export const ShoppingCart = () => {
             <button onClick={() => dispatch({
               type: "ADD_ITEM",
               payload: product
-            })}></button>
+            })}>Add to cart</button>
           </div>
         ))
       }
@@ -46,7 +76,7 @@ export const ShoppingCart = () => {
           )
       }
       <h4>Total Items: {state.totalItems}</h4>
-      <h4>Total Amount: ${state.totalAmount}</h4>
+      <h4>Total Amount: ${state.totalAmount.toFixed(2)}</h4>
     </div>
   )
 }
