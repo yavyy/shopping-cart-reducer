@@ -35,6 +35,8 @@ export const ShoppingCart = () => {
           totalAmount: updatedItems.reduce((total, item) => total + item.price * item.quantity, 0),
           totalItems: updatedItems.reduce((total, item) => total + item.quantity, 0)
         }
+      default:
+        return state;
     }
   }
   const [state, dispatch] = useReducer(reducer, initialState)
