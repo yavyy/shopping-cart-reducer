@@ -2,21 +2,23 @@ import { useReducer } from "react"
 
 export const ShoppingCart = () => {
   const ADD_ITEM = "ADD_ITEM";
+  const REMOVE_ITEM = "REMOVE_ITEM";
   const initialState = {
     items: [
-      //{id, name, price, quantity}
+      //0 -> {id, name, price, quantity},
+      //1 -> {id, name, price, quantity},
     ],
     totalAmount: 0,
     totalItems: 0
   }
   const reducer = (state, action) => {
-    switch(action.type) {
+    switch (action.type) {
       case ADD_ITEM:
         const existingItemIndex = state.items.findIndex(item => item.id === action.payload.id)
         let updatedItems;
-        if(existingItemIndex >= 0) {
+        if (existingItemIndex >= 0) {
           updatedItems = [...state.items];
-          updatedItems[existingItemIndex]= {
+          updatedItems[existingItemIndex] = {
             ...updatedItems[existingItemIndex],
             quantity: updatedItems[existingItemIndex].quantity + 1
           }
@@ -35,6 +37,14 @@ export const ShoppingCart = () => {
           totalAmount: updatedItems.reduce((total, item) => total + item.price * item.quantity, 0),
           totalItems: updatedItems.reduce((total, item) => total + item.quantity, 0)
         }
+        case REMOVE_ITEM:
+          const filteredItems = state.items.filter((item) => item.id !== action.payload.id);
+          return {
+            ...state,
+            items: filteredItems,
+            totalAmount: filteredItems.reduce((total, item) => total + item.price * item.quantity, 0),
+            totalItems: filteredItems.reduce((total, item) => total + item.quantity, 0)
+          }
       default:
         return state;
     }
@@ -45,7 +55,7 @@ export const ShoppingCart = () => {
     { id: 2, name: "iPhone", price: 39.99 },
     { id: 3, name: "Macbook", price: 29.99 },
   ]
-  console.log(state)
+  // console.log(state)
   return (
     <div>
       <h2>Products</h2>
@@ -71,6 +81,10 @@ export const ShoppingCart = () => {
                 state.items.map((item) => (
                   <div key={item.id}>
                     <h3>{item.name} - ${item.price} X {item.quantity}</h3>
+                    <button onClick={() => dispatch({
+                      type: "REMOVE_ITEM",
+                      payload: {id: item.id}
+                    })}>Remove</button>
                   </div>
                 ))
               }
